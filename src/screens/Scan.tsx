@@ -1,29 +1,27 @@
 import { View, Text } from 'react-native';
-import Svg, { Circle, Text as SvgText } from 'react-native-svg';
 import { colors, fonts } from '../theme';
-import { Btn, Screen } from '../components/ui';
+import { usePhotos } from '../hooks/usePhotos';
+import { CutBox, Screen } from '../components/ui';
 
-const Stat = ({ l, v, c }: { l: string; v: string; c: string }) => (
-  <View style={{ flexDirection: 'row', justifyContent: 'space-between', backgroundColor: colors.panel, borderLeftWidth: 3, borderColor: c, padding: 14 }}>
+const Stat = ({ l, v, c }: { l: string; v: string | number; c: string }) => (
+  <CutBox color={c} fill={colors.panel} style={{ flexDirection: 'row', justifyContent: 'space-between', padding: 16 }}>
     <Text style={{ color: colors.text, fontFamily: fonts.body, fontSize: 16 }}>{l}</Text>
     <Text style={{ color: c, fontFamily: fonts.body, fontSize: 16 }}>{v}</Text>
-  </View>
+  </CutBox>
 );
 export default function Scan() {
-  const pct = 78, r = 80, C = 2 * Math.PI * r; // TODO: real duplicate/blur detection
+  const { assets } = usePhotos(2000);
+  const seen = new Map<string, number>();
+  assets.forEach(a => { const k = `${a.width}x${a.height}-${Math.round(a.creationTime / 1000)}`; seen.set(k, (seen.get(k) ?? 0) + 1); });
+  const dup = [...seen.values()].reduce((n, c) => n + (c > 1 ? c - 1 : 0), 0);
+  // TODO: blur detection + delete (ML.deleteAssetsAsync)
   return (
-    <Screen title="SYSTEM SCAN" sub="CLEAN-UP PROTOCOL">
-      <View style={{ alignItems: 'center' }}>
-        <Svg width={200} height={200} viewBox="0 0 200 200">
-          <Circle cx={100} cy={100} r={r} stroke={colors.line} strokeWidth={10} fill="none" />
-          <Circle cx={100} cy={100} r={r} stroke={colors.yellow} strokeWidth={10} fill="none" strokeDasharray={`${(C * pct) / 100} ${C}`} rotation={-90} origin="100,100" />
-          <SvgText x={100} y={112} textAnchor="middle" fontSize={36} fill={colors.yellow} fontFamily={fonts.display}>{pct}%</SvgText>
-        </Svg>
+    <Screen title="SYSTEM SCAN" sub="LIBRARY REPORT">
+      <View style={{ alignItems: 'center', paddingVertical: 20 }}>
+        <Text style={{ color: colors.yellow, fontFamily: fonts.display, fontSize: 56 }}>{assets.length}</Text>
+        <Text style={{ color: colors.cyan, fontFamily: fonts.body, letterSpacing: 4 }}>PHOTOS INDEXED</Text>
       </View>
-      <Stat l="DUPLICATES" v="12" c={colors.magenta} />
-      <Stat l="BLURRY" v="9" c={colors.yellow} />
-      <Stat l="RECLAIMABLE" v="1.2 GB" c={colors.cyan} />
-      <Btn label="PURGE 21 FILES" color={colors.magenta} filled />
+      <Stat l="POSSIBLE DUPLICATES" v={dup} c={colors.magenta} />
     </Screen>
   );
 }

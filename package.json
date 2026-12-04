@@ -11,6 +11,8 @@
     "expo": "~54.0.0",
     "expo-font": "*",
     "expo-linear-gradient": "*",
+    "expo-media-library": "*",
+    "expo-sharing": "*",
     "expo-status-bar": "*",
     "react": "19.1.0",
     "react-native": "0.81.4",
